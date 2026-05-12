@@ -1,0 +1,2311 @@
+<!doctype html>
+<html lang="en-AU">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description"
+    content="QuoteKit turns WhatsApp job notes into ATO-compliant PDF quotes and invoices for Australian tradies.">
+  <title>QuoteKit - WhatsApp quoting for Australian tradies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #05030d;
+      --bg-2: #09051a;
+      --panel: rgba(255, 255, 255, 0.055);
+      --panel-strong: rgba(255, 255, 255, 0.09);
+      --line: rgba(255, 255, 255, 0.14);
+      --line-strong: rgba(255, 255, 255, 0.24);
+      --text: #fbf6ff;
+      --muted: #b9accb;
+      --purple: #7c2cff;
+      --purple-2: #b66cff;
+      --violet: #e7d4ff;
+      --pink: #ff9ce8;
+      --blue: #6d8cff;
+      --orange: #ff9c5b;
+      --green: #25d366;
+      --dark: #070711;
+      --font: "Manrope";
+      --display: "Space Grotesk";
+      --container: min(1480px, calc(100vw - 96px));
+      --nav-h: 82px;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font), sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(124, 44, 255, 0.28), transparent 24%),
+        radial-gradient(circle at 82% 18%, rgba(255, 156, 232, 0.18), transparent 22%),
+        repeating-linear-gradient(90deg,
+          rgba(126, 44, 255, 0.24) 0 1px,
+          transparent 1px 45px,
+          rgba(255, 255, 255, 0.03) 45px 46px,
+          transparent 46px 88px);
+      opacity: .7;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    canvas {
+      display: block;
+      pointer-events: none;
+    }
+
+    #top,
+    #how,
+    #demo,
+    #pricing {
+      scroll-margin-top: var(--nav-h);
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      width: var(--container);
+      margin-inline: auto;
+    }
+
+    .nav {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 50;
+      height: var(--nav-h);
+      background: rgba(5, 3, 13, 0.12);
+      border-bottom: 1px solid transparent;
+      transition: background .3s ease, border-color .3s ease, backdrop-filter .3s ease;
+    }
+
+    .nav.is-scrolled {
+      background: rgba(5, 3, 13, 0.72);
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .nav-inner {
+      width: var(--container);
+      height: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: 24px;
+      height: 1.5px;
+      border-radius: 999px;
+      background: var(--violet);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 18px rgba(231, 212, 255, 0.9);
+    }
+
+    .brand-mark::after {
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+
+    .brand-mark span {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: 24px;
+      height: 1.5px;
+      border-radius: 999px;
+      background: var(--violet);
+      transform: translate(-50%, -50%) rotate(45deg);
+      box-shadow: 0 0 18px rgba(231, 212, 255, 0.9);
+    }
+
+    .brand-mark span::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: inherit;
+      transform: rotate(90deg);
+    }
+
+    .brand-name {
+      font-size: 1rem;
+      letter-spacing: -.03em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-self: center;
+      height: 100%;
+      gap: clamp(20px, 3vw, 42px);
+      color: rgba(251, 246, 255, .82);
+      font-size: .9rem;
+      font-weight: 500;
+    }
+
+    .nav .pill {
+      align-self: center;
+      justify-self: end;
+      min-height: 48px;
+      padding-inline: 26px;
+      line-height: 1;
+      margin-top: 24px;
+      font-size: .9rem;
+    }
+
+    .nav-links a:not(.pill) {
+      transition: color .2s ease;
+    }
+
+    .nav-links a:not(.pill):hover {
+      color: #fff;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      background: linear-gradient(180deg, #fff 0%, #eddcff 100%);
+      color: #1b102b;
+      font-weight: 700;
+      box-shadow: inset 0 1px rgba(255, 255, 255, .8), 0 18px 44px rgba(153, 91, 255, .22);
+      transition: transform .28s var(--ease), box-shadow .28s ease, border-color .28s ease;
+      white-space: nowrap;
+    }
+
+    .pill:hover {
+      transform: translateY(-2px);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .9), 0 24px 60px rgba(153, 91, 255, .34);
+    }
+
+    .pill.ghost {
+      background: rgba(255, 255, 255, .035);
+      color: var(--text);
+      border-color: rgba(255, 255, 255, .22);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .08);
+    }
+
+    .pill.ghost:hover {
+      border-color: rgba(255, 255, 255, .38);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .1), 0 20px 50px rgba(124, 44, 255, .18);
+    }
+
+    .hero {
+      min-height: 100vh;
+      min-height: 100svh;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg,
+          rgba(124, 44, 255, .18) 0 2px,
+          transparent 2px 64px,
+          rgba(113, 42, 255, .32) 64px 66px,
+          transparent 66px 154px,
+          rgba(255, 156, 232, .12) 154px 156px,
+          transparent 156px 242px),
+        radial-gradient(circle at 18% 50%, rgba(124, 44, 255, .36), transparent 28%),
+        radial-gradient(circle at 85% 42%, rgba(255, 156, 232, .24), transparent 27%),
+        linear-gradient(120deg, #13002b 0%, #05030d 38%, #02030a 100%);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(5, 3, 13, .12), rgba(5, 3, 13, .62) 48%, rgba(5, 3, 13, .16)),
+        radial-gradient(circle at 68% 76%, rgba(124, 44, 255, .18), transparent 34%);
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      width: var(--container);
+      min-height: 100vh;
+      min-height: 100svh;
+      margin-inline: auto;
+      padding: calc(var(--nav-h) + 36px) 0 56px;
+      display: grid;
+      grid-template-columns: minmax(520px, .94fr) minmax(560px, 1.06fr);
+      gap: clamp(34px, 5vw, 92px);
+      align-items: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--violet);
+      font-size: .86rem;
+      font-weight: 500;
+    }
+
+    .eyebrow::before {
+      content: "\2726";
+      color: #fff;
+      text-shadow: 0 0 16px rgba(231, 212, 255, .88);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    .hero-title {
+      margin: 0;
+      max-width: 760px;
+      color: #fff;
+      font-family: var(--display), var(--font), sans-serif;
+      font-size: clamp(4rem, 5vw, 6.25rem);
+      line-height: .92;
+      letter-spacing: -.07em;
+      text-wrap: balance;
+    }
+
+    .hero-title span {
+      display: block;
+      background: linear-gradient(90deg, #fff 0%, #fff 46%, #d9b7ff 82%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      will-change: transform, opacity;
+    }
+
+    .hero-copy {
+      padding-top: 14px;
+      padding-left: clamp(24px, 4vw, 64px);
+    }
+
+    .hero-body {
+      margin: 22px 0 0;
+      max-width: 45ch;
+      color: rgba(251, 246, 255, .72);
+      font-size: 1.04rem;
+      line-height: 1.48;
+      letter-spacing: -.02em;
+      will-change: transform, opacity;
+    }
+
+    .hero-actions {
+      margin-top: 34px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      will-change: transform, opacity;
+    }
+
+    .stats {
+      margin-top: clamp(42px, 9vh, 90px);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 120px));
+      gap: 36px;
+      will-change: transform, opacity;
+    }
+
+    .stat strong {
+      display: block;
+      font-family: var(--display), var(--font), sans-serif;
+      font-size: clamp(1.8rem, 3vw, 2.35rem);
+      line-height: 1;
+      letter-spacing: -.05em;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 8px;
+      color: rgba(251, 246, 255, .56);
+      font-size: .78rem;
+    }
+
+    .hero-stage {
+      position: relative;
+      min-height: 640px;
+      height: min(70vh, 690px);
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-stage::before {
+      content: "";
+      position: absolute;
+      inset: 11% 1% 11% 5%;
+      border-radius: 46px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .015) 42%, rgba(124, 44, 255, .08)),
+        radial-gradient(circle at 68% 20%, rgba(255, 156, 232, .22), transparent 28%);
+      border: 1px solid rgba(255, 255, 255, .08);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .14), 0 44px 120px rgba(0, 0, 0, .24);
+      opacity: .72;
+      transform: skewY(-2deg);
+      pointer-events: none;
+    }
+
+    #heroCanvas {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-glow {
+      position: absolute;
+      inset: 52% 2% 5%;
+      z-index: 0;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(151, 74, 255, .34), transparent 64%);
+      filter: blur(28px);
+      pointer-events: none;
+    }
+
+    .stage-labels {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .stage-chip {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: rgba(9, 5, 25, .66);
+      border: 1px solid rgba(255, 255, 255, .15);
+      color: rgba(251, 246, 255, .82);
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .01em;
+      box-shadow: inset 0 1px rgba(255, 255, 255, .12), 0 18px 44px rgba(0, 0, 0, .26);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .stage-chip::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 18px rgba(37, 211, 102, .9);
+    }
+
+    .stage-chip:nth-child(1) {
+      left: 2%;
+      top: 18%;
+    }
+
+    .stage-chip:nth-child(2) {
+      right: 12%;
+      top: 8%;
+    }
+
+    .stage-chip:nth-child(2)::before {
+      background: var(--orange);
+      box-shadow: 0 0 18px rgba(255, 156, 91, .85);
+    }
+
+    .stage-chip:nth-child(3) {
+      right: 4%;
+      bottom: 20%;
+    }
+
+    .stage-chip:nth-child(3)::before {
+      background: var(--violet);
+      box-shadow: 0 0 18px rgba(231, 212, 255, .85);
+    }
+
+    .product-scene {
+      position: relative;
+      z-index: 2;
+      width: min(760px, 100%);
+      aspect-ratio: 1.17;
+      min-height: 520px;
+    }
+
+    .scene-panel {
+      position: absolute;
+      inset: 8% 0 5% 2%;
+      border-radius: 46px;
+      background:
+        radial-gradient(circle at 72% 34%, rgba(255, 156, 232, .2), transparent 30%),
+        linear-gradient(145deg, rgba(255, 255, 255, .095), rgba(255, 255, 255, .025) 56%, rgba(124, 44, 255, .09));
+      border: 1px solid rgba(255, 255, 255, .12);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .12), 0 44px 120px rgba(0, 0, 0, .28);
+      overflow: hidden;
+    }
+
+    .scene-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 70px, rgba(255, 255, 255, .035) 70px 71px),
+        radial-gradient(circle at 40% 48%, rgba(255, 255, 255, .12) 0 1px, transparent 2px) 0 0/74px 64px;
+      opacity: .42;
+    }
+
+    .scene-pad {
+      position: absolute;
+      left: 8%;
+      right: 7%;
+      bottom: 4%;
+      height: 28%;
+      border-radius: 50% 50% 32px 32px;
+      background: linear-gradient(180deg, rgba(38, 31, 62, .96), rgba(16, 13, 28, .98));
+      box-shadow: inset 0 1px rgba(255, 255, 255, .08), 0 -16px 42px rgba(124, 44, 255, .08);
+      transform: perspective(700px) rotateX(54deg);
+      transform-origin: bottom;
+    }
+
+    .scene-phone,
+    .scene-invoice,
+    .scene-core,
+    .scene-mail,
+    .scene-flow,
+    .scene-tool {
+      position: absolute;
+      z-index: 2;
+    }
+
+    .premium-orb {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(124, 44, 255, .4), rgba(255, 156, 91, .25), rgba(37, 211, 102, .15));
+      filter: blur(54px);
+      animation: pulseOrb 8s ease-in-out infinite alternate;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    @keyframes pulseOrb {
+      0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.6;
+      }
+
+      100% {
+        transform: translate(-50%, -50%) scale(1.15);
+        opacity: 1;
+      }
+    }
+
+    .scene-phone {
+      left: 17%;
+      top: 25%;
+      width: 29%;
+      aspect-ratio: .57;
+      padding: 10px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #171126, #06050d);
+      border: 1px solid rgba(255, 255, 255, .17);
+      box-shadow: 24px 34px 70px rgba(0, 0, 0, .36), inset 0 1px rgba(255, 255, 255, .14);
+      animation: floatPhone 7s ease-in-out infinite;
+    }
+
+    @keyframes floatPhone {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(-7deg);
+      }
+
+      50% {
+        transform: translateY(-16px) rotate(-4deg);
+      }
+    }
+
+    .scene-phone::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 9px;
+      width: 52px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .2);
+      transform: translateX(-50%);
+    }
+
+    .scene-screen {
+      height: 100%;
+      padding: 34px 13px 12px;
+      border-radius: 20px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, .05) 25%, transparent 25%) 0 0/22px 22px,
+        #111827;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+      overflow: hidden;
+    }
+
+    .scene-contact {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 17px;
+      color: #fff;
+      font-size: clamp(.58rem, .82vw, .78rem);
+      font-weight: 800;
+    }
+
+    .scene-contact::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 14px rgba(37, 211, 102, .9);
+    }
+
+    .scene-bubble {
+      display: block;
+      width: 86%;
+      margin: 0 0 10px auto;
+      padding: 10px 11px;
+      border-radius: 14px 14px 4px 14px;
+      background: var(--green);
+      color: #fff;
+      font-size: clamp(.54rem, .72vw, .68rem);
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .scene-bubble.bot {
+      width: 91%;
+      margin-left: 0;
+      margin-right: auto;
+      border-radius: 14px 14px 14px 4px;
+      background: rgba(255, 255, 255, .12);
+      border: 1px solid rgba(255, 255, 255, .08);
+      color: rgba(251, 246, 255, .88);
+    }
+
+    .scene-invoice {
+      right: 17%;
+      top: 28%;
+      width: 28%;
+      aspect-ratio: .72;
+      padding: 18px;
+      border-radius: 10px;
+      background: linear-gradient(150deg, #fff, #f2eaff);
+      color: #191323;
+      box-shadow: 28px 34px 70px rgba(0, 0, 0, .3);
+      animation: floatInvoice 8s ease-in-out infinite;
+    }
+
+    @keyframes floatInvoice {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(2deg);
+      }
+
+      50% {
+        transform: translateY(-12px) rotate(5deg);
+      }
+    }
+
+    .scene-invoice strong {
+      display: block;
+      font-family: var(--display), var(--font), sans-serif;
+      font-size: clamp(.72rem, 1vw, .96rem);
+      letter-spacing: .12em;
+    }
+
+    .scene-invoice small {
+      display: block;
+      margin-top: 8px;
+      color: rgba(25, 19, 35, .48);
+      font-weight: 800;
+      font-size: clamp(.48rem, .66vw, .62rem);
+    }
+
+    .invoice-lines {
+      display: grid;
+      gap: 11px;
+      margin-top: 28px;
+    }
+
+    .invoice-lines span {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(25, 19, 35, .14);
+    }
+
+    .invoice-lines span:nth-child(2) {
+      width: 82%;
+    }
+
+    .invoice-lines span:nth-child(3) {
+      width: 64%;
+    }
+
+    .invoice-total {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(25, 19, 35, .15);
+      font-weight: 800;
+      font-size: clamp(.58rem, .82vw, .75rem);
+    }
+
+    .invoice-total b {
+      color: var(--green);
+    }
+
+    .scene-mail {
+      right: 7%;
+      bottom: 10%;
+      min-height: 48px;
+      padding: 0 17px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 999px;
+      background: rgba(11, 8, 24, .78);
+      border: 1px solid rgba(255, 255, 255, .16);
+      color: #fff;
+      font-size: .86rem;
+      font-weight: 800;
+      box-shadow: inset 0 1px rgba(255, 255, 255, .12), 0 18px 44px rgba(0, 0, 0, .28);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .scene-mail::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--violet);
+      box-shadow: 0 0 18px rgba(231, 212, 255, .8);
+    }
+
+    .ticker {
+      height: 58px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(90deg, #0a0614, #16072e, #0a0614);
+      border-block: 1px solid rgba(255, 255, 255, .1);
+      color: rgba(251, 246, 255, .72);
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: ticker 32s linear infinite;
+    }
+
+    .ticker span {
+      padding-right: 36px;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    @keyframes ticker {
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    section {
+      position: relative;
+      padding: 112px 0;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(124, 44, 255, .2), transparent 24%),
+        linear-gradient(180deg, var(--bg) 0%, #090516 100%);
+    }
+
+    .section-head {
+      max-width: 780px;
+      margin-bottom: 54px;
+    }
+
+    .section-label {
+      margin: 0 0 14px;
+      color: var(--violet);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--display), var(--font), sans-serif;
+      font-size: clamp(2.6rem, 5vw, 5.4rem);
+      line-height: .96;
+      letter-spacing: -.06em;
+      text-wrap: balance;
+    }
+
+    .section-title em {
+      color: #d9b7ff;
+      font-style: normal;
+    }
+
+    .process-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .process-grid::before {
+      content: "";
+      position: absolute;
+      left: 9%;
+      right: 9%;
+      top: 74px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(231, 212, 255, .42), rgba(255, 156, 91, .36), transparent);
+      opacity: .55;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      min-height: 300px;
+      padding: 26px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .035));
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .08), 0 26px 80px rgba(0, 0, 0, .24);
+      will-change: transform, opacity;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40% -20% auto;
+      height: 170px;
+      background: radial-gradient(circle, rgba(182, 108, 255, .28), transparent 64%);
+      pointer-events: none;
+    }
+
+    .step-num {
+      display: block;
+      color: rgba(231, 212, 255, .36);
+      font-family: var(--display), var(--font), sans-serif;
+      font-size: 4rem;
+      line-height: .8;
+      letter-spacing: -.06em;
+    }
+
+    .card h3 {
+      margin: 36px 0 12px;
+      color: #fff;
+      font-size: 1.15rem;
+      letter-spacing: -.03em;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.62;
+    }
+
+    .card-visual {
+      position: absolute;
+      right: 22px;
+      bottom: -10px;
+      width: 138px;
+      height: 104px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .1);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .08), 0 20px 54px rgba(0, 0, 0, .22);
+      transform: rotate(-4deg);
+    }
+
+    .chat-visual {
+      background:
+        linear-gradient(135deg, rgba(37, 211, 102, .22), transparent 48%),
+        rgba(255, 255, 255, .055);
+    }
+
+    .chat-visual span {
+      position: absolute;
+      left: 18px;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .72);
+    }
+
+    .chat-visual span:nth-child(1) {
+      top: 23px;
+      width: 82px;
+      background: var(--green);
+      box-shadow: 0 0 24px rgba(37, 211, 102, .28);
+    }
+
+    .chat-visual span:nth-child(2) {
+      top: 50px;
+      width: 102px;
+    }
+
+    .chat-visual span:nth-child(3) {
+      top: 76px;
+      width: 58px;
+      opacity: .48;
+    }
+
+    .calc-visual {
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(from 130deg, var(--purple), var(--pink), var(--orange), var(--blue), var(--purple));
+      transform: rotate(7deg);
+    }
+
+    .calc-visual::after {
+      content: "";
+      position: absolute;
+      inset: 30px;
+      border-radius: 50%;
+      background: #0b0717;
+      border: 1px solid rgba(255, 255, 255, .12);
+    }
+
+    .calc-visual strong {
+      position: relative;
+      z-index: 1;
+      color: #fff;
+      font-family: var(--display), var(--font), sans-serif;
+      font-size: .9rem;
+      letter-spacing: .1em;
+    }
+
+    .send-visual {
+      transform: rotate(5deg);
+      background:
+        linear-gradient(135deg, transparent 49%, rgba(255, 255, 255, .18) 50%, transparent 51%),
+        linear-gradient(180deg, #fff, #e8d6ff);
+    }
+
+    .send-visual span {
+      position: absolute;
+      border-radius: 16px;
+      background: rgba(16, 10, 28, .72);
+    }
+
+    .send-visual span:nth-child(1) {
+      width: 54px;
+      height: 12px;
+      left: 22px;
+      top: 26px;
+    }
+
+    .send-visual span:nth-child(2) {
+      width: 82px;
+      height: 12px;
+      left: 22px;
+      top: 52px;
+      opacity: .34;
+    }
+
+    .demo {
+      background:
+        radial-gradient(circle at 82% 14%, rgba(255, 156, 232, .17), transparent 22%),
+        linear-gradient(180deg, #090516, #05030d);
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, .85fr) minmax(0, 1.15fr);
+      gap: clamp(38px, 6vw, 88px);
+      align-items: center;
+    }
+
+    .phone-mock {
+      width: min(360px, 100%);
+      min-height: 650px;
+      margin-inline: auto;
+      padding: 15px;
+      border-radius: 42px;
+      background: linear-gradient(145deg, #151224, #05040b);
+      border: 1px solid rgba(255, 255, 255, .16);
+      box-shadow: 0 42px 110px rgba(0, 0, 0, .4);
+      will-change: transform, opacity;
+    }
+
+    .phone-screen {
+      min-height: 620px;
+      border-radius: 30px;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, .03) 25%, transparent 25%) 0 0/26px 26px,
+        #0d1220;
+    }
+
+    .phone-top {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 18px;
+      background: rgba(255, 255, 255, .05);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .phone-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 5px rgba(37, 211, 102, .12);
+    }
+
+    .chat {
+      padding: 24px 15px;
+      display: grid;
+      gap: 13px;
+    }
+
+    .bubble {
+      max-width: 88%;
+      padding: 13px 14px;
+      border-radius: 18px;
+      color: #fff;
+      font-size: .86rem;
+      line-height: 1.42;
+      will-change: transform, opacity;
+    }
+
+    .bubble.user {
+      justify-self: end;
+      background: var(--green);
+      border-bottom-right-radius: 5px;
+    }
+
+    .bubble.bot {
+      justify-self: start;
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-bottom-left-radius: 5px;
+    }
+
+    .typing {
+      display: inline-flex;
+      gap: 5px;
+      width: max-content;
+    }
+
+    .typing span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .75);
+      animation: dot 1s ease-in-out infinite;
+    }
+
+    .typing span:nth-child(2) {
+      animation-delay: .14s;
+    }
+
+    .typing span:nth-child(3) {
+      animation-delay: .28s;
+    }
+
+    @keyframes dot {
+
+      0%,
+      80%,
+      100% {
+        transform: translateY(0);
+        opacity: .45;
+      }
+
+      40% {
+        transform: translateY(-5px);
+        opacity: 1;
+      }
+    }
+
+    .demo-copy p {
+      margin: 22px 0 0;
+      max-width: 45ch;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .pills {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .mini-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .065);
+      border: 1px solid rgba(255, 255, 255, .1);
+      color: rgba(251, 246, 255, .86);
+      font-size: .86rem;
+      font-weight: 600;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-flow: dense;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .feature-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 280px;
+      padding: 32px;
+      border-radius: 32px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 40px rgba(0, 0, 0, 0.2);
+      transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+      will-change: transform, opacity;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      opacity: 1;
+    }
+
+    .feature-card::after {
+      content: "";
+      position: absolute;
+      right: -50px;
+      bottom: -50px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 44, 255, 0.15), transparent 70%);
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      opacity: 0.5;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(231, 212, 255, 0.2);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 30px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .feature-card:hover::after {
+      opacity: 1;
+    }
+
+    .feature-card:hover .feature-visual {
+      transform: scale(1.03) translateY(-2px);
+    }
+
+    .feature-card.wide {
+      grid-column: span 2;
+    }
+
+    .feature-card.tall {
+      grid-row: span 2;
+      min-height: 560px;
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e7d4ff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      margin-bottom: 20px;
+    }
+
+    .feature-icon svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+    }
+
+    .feature-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .feature-card p {
+      margin: 0;
+      color: rgba(251, 246, 255, 0.6);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .feature-top {
+      position: relative;
+      z-index: 1;
+    }
+
+    .feature-visual {
+      position: relative;
+      z-index: 1;
+      min-height: 140px;
+      border-radius: 20px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+      overflow: hidden;
+    }
+
+    .mini-invoice {
+      padding: 20px;
+      display: grid;
+      gap: 12px;
+      background: linear-gradient(135deg, #130a21, #0a0614);
+      color: #fff;
+      transform: rotate(-3deg);
+      transform-origin: center;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      width: 90%;
+      margin: 10px auto 0;
+      border-radius: 12px;
+    }
+
+    .mini-invoice strong {
+      font-family: var(--display), var(--font), sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      color: #fff;
+    }
+
+    .mini-invoice-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 8px;
+    }
+
+    .mini-invoice-row span {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .mini-invoice-row span:first-child {
+      width: 60%;
+    }
+
+    .mini-invoice-row span:last-child {
+      width: 20%;
+      background: var(--orange);
+    }
+
+    .customer-list {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 240px;
+    }
+
+    .customer-list .customer {
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      color: rgba(251, 246, 255, 0.6);
+      font-size: 0.8rem;
+    }
+
+    .customer-list .customer .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2a1b42, #180f26);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #fff;
+      font-size: 0.8rem;
+    }
+
+    .customer:nth-child(1) .avatar {
+      background: linear-gradient(135deg, var(--orange), #cc3d00);
+      box-shadow: 0 0 15px rgba(255, 156, 91, 0.3);
+    }
+
+    .customer:nth-child(2) .avatar {
+      background: linear-gradient(135deg, var(--green), #0b933d);
+    }
+
+    .customer:nth-child(3) .avatar {
+      background: linear-gradient(135deg, var(--purple-2), var(--purple));
+    }
+
+    .customer-list b {
+      color: #fff;
+      font-size: 0.9rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .photo-stack {
+      min-height: 180px;
+      display: grid;
+      place-items: center;
+    }
+
+    .photo-stack-inner {
+      position: relative;
+      width: 140px;
+      height: 100px;
+    }
+
+    .photo-stack span {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+      transition: transform 0.4s ease;
+    }
+
+    .photo-stack span:nth-child(1) {
+      background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=400&q=80');
+      transform: rotate(-6deg) translateX(-10px);
+      z-index: 1;
+    }
+
+    .photo-stack span:nth-child(2) {
+      background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1502672260266-1c1f5523a5d1?auto=format&fit=crop&w=400&q=80');
+      transform: rotate(4deg) translateX(10px);
+      z-index: 2;
+    }
+
+    .feature-card:hover .photo-stack span:nth-child(1) {
+      transform: rotate(-10deg) translateX(-20px);
+    }
+
+    .feature-card:hover .photo-stack span:nth-child(2) {
+      transform: rotate(8deg) translateX(20px);
+    }
+
+    .sheet-mini {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.2);
+      height: 100%;
+      align-content: start;
+    }
+
+    .sheet-mini span {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .sheet-mini span:nth-child(4n + 1) {
+      background: rgba(37, 211, 102, 0.4);
+    }
+
+    .sheet-mini .header-row span {
+      background: rgba(255, 255, 255, 0.2);
+      height: 12px;
+    }
+
+    /* Web dashboard visual */
+    .dashboard-screen {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .dashboard-topbar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .dashboard-topbar span {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .dashboard-topbar span:first-child {
+      width: 80px;
+      background: var(--violet);
+      opacity: 0.7;
+    }
+
+    .dashboard-topbar span:nth-child(2) {
+      width: 55px;
+    }
+
+    .dashboard-topbar span:nth-child(3) {
+      width: 45px;
+    }
+
+    .dashboard-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dashboard-row {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dashboard-row .dr-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dashboard-row .dr-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dashboard-row .dr-lines span {
+      height: 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .dashboard-row .dr-lines span:last-child {
+      width: 60%;
+      opacity: 0.5;
+    }
+
+    .dashboard-row .dr-badge {
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      background: rgba(37, 211, 102, 0.18);
+      color: var(--green);
+      white-space: nowrap;
+    }
+
+    .dashboard-row:nth-child(2) .dr-badge {
+      background: rgba(255, 156, 91, 0.18);
+      color: var(--orange);
+    }
+
+    .dashboard-row:nth-child(3) .dr-badge {
+      background: rgba(109, 140, 255, 0.18);
+      color: var(--blue);
+    }
+
+    .sync-mini {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      background: radial-gradient(circle at center, rgba(124, 44, 255, 0.1), transparent 70%);
+    }
+
+    .sync-mini .sync-ring {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.2);
+      color: #fff;
+      animation: spin 10s linear infinite;
+    }
+
+    .sync-mini .sync-ring svg {
+      width: 32px;
+      height: 32px;
+      animation: spin 10s linear infinite reverse;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .pricing {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(124, 44, 255, .24), transparent 28%),
+        linear-gradient(180deg, #05030d, #090516);
+      text-align: center;
+    }
+
+    .price-card {
+      width: min(520px, 100%);
+      margin: 54px auto 0;
+      padding: 34px;
+      border-radius: 34px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .045));
+      border: 1px solid rgba(255, 255, 255, .16);
+      box-shadow: 0 40px 120px rgba(0, 0, 0, .34), inset 0 1px rgba(255, 255, 255, .12);
+      will-change: transform, opacity;
+    }
+
+    .price {
+      margin: 20px 0 8px;
+      font-family: var(--display), var(--font), sans-serif;
+      font-size: clamp(4rem, 9vw, 7rem);
+      line-height: .9;
+      letter-spacing: -.07em;
+    }
+
+    .price small {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-family: var(--font), sans-serif;
+      font-size: .96rem;
+      letter-spacing: 0;
+    }
+
+    .price-list {
+      list-style: none;
+      margin: 28px 0 30px;
+      padding: 0;
+      display: grid;
+      gap: 13px;
+      text-align: left;
+    }
+
+    .price-list li {
+      display: flex;
+      gap: 10px;
+      color: rgba(251, 246, 255, .78);
+      font-weight: 500;
+    }
+
+    .price-list li::before {
+      content: "\2713";
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .final {
+      padding-bottom: 80px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(255, 156, 232, .18), transparent 30%),
+        linear-gradient(180deg, #090516, #05030d);
+    }
+
+    .final .section-title {
+      max-width: 820px;
+      margin-inline: auto;
+    }
+
+    .final p {
+      margin: 22px auto 32px;
+      max-width: 520px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    .footer {
+      padding: 30px 0 40px;
+      color: rgba(251, 246, 255, .54);
+      background: #05030d;
+      border-top: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .footer-inner {
+      width: var(--container);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      font-size: .86rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 22px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .footer a:hover {
+      color: #fff;
+    }
+
+    .reveal,
+    .nav-anim,
+    .hero-title span,
+    .hero-body,
+    .hero-actions,
+    .stats,
+    .hero-stage,
+    .card,
+    .phone-mock,
+    .feature-card,
+    .price-card {
+      will-change: transform, opacity;
+    }
+
+    @media (max-width: 1024px) {
+      .demo-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .process-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .process-grid::before {
+        display: none;
+      }
+
+      .features {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .feature-card.tall {
+        grid-row: auto;
+        min-height: 360px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-stage {
+        min-height: 520px;
+      }
+
+      .product-scene {
+        width: min(760px, 100%);
+      }
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --container: min(100vw - 30px, 560px);
+        --nav-h: 70px;
+      }
+
+      .nav-links a:not(.pill) {
+        display: none;
+      }
+
+      .brand-name {
+        font-size: .96rem;
+      }
+
+      .pill {
+        min-height: 42px;
+        padding-inline: 17px;
+      }
+
+      .nav .pill {
+        min-height: 46px;
+        padding-inline: 20px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        padding-bottom: 46px;
+        gap: 14px;
+      }
+
+      .hero-stage {
+        order: -1;
+        height: 330px;
+        min-height: 330px;
+      }
+
+      .product-scene {
+        min-height: 310px;
+      }
+
+      .scene-panel {
+        border-radius: 30px;
+      }
+
+      .scene-phone {
+        left: 7%;
+        top: 29%;
+        width: 31%;
+        padding: 7px;
+        border-radius: 21px;
+      }
+
+      .scene-screen {
+        padding: 27px 8px 9px;
+        border-radius: 15px;
+      }
+
+      .scene-bubble {
+        padding: 7px;
+      }
+
+      .scene-invoice {
+        width: 30%;
+        padding: 11px;
+      }
+
+      .scene-mail,
+      .stage-chip {
+        display: none;
+      }
+
+      .hero-title {
+        font-size: clamp(3.25rem, 15vw, 5rem);
+      }
+
+      .hero-body {
+        font-size: .96rem;
+      }
+
+      .hero-actions .pill {
+        width: 100%;
+      }
+
+      .stats {
+        margin-top: 38px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      section {
+        padding: 78px 0;
+      }
+
+      .section-title {
+        font-size: clamp(2.7rem, 13vw, 4.5rem);
+      }
+
+      .features {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-card.wide {
+        grid-column: auto;
+      }
+
+      .feature-card.tall {
+        min-height: 320px;
+      }
+
+      .phone-mock {
+        min-height: 560px;
+      }
+
+      .phone-screen {
+        min-height: 530px;
+      }
+
+      .footer-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .footer-links {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="nav" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a class="brand nav-anim" href="#top" aria-label="QuoteKit home">
+        <span class="brand-mark"><span></span></span>
+        <span class="brand-name">QuoteKit</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-anim" href="#how">How it works</a>
+        <a class="nav-anim" href="#demo">Products</a>
+        <a class="nav-anim" href="#pricing">Pricing</a>
+      </div>
+      <a class="pill nav-anim nav-cta" href="#pricing">Start free</a>
+    </div>
+  </nav>
+
+  <main class="page" id="top">
+    <header class="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <!-- FIX 1: Updated eyebrow to name specific trades -->
+          <p class="eyebrow hero-eyebrow">For electricians, plumbers, carpenters &amp; more</p>
+          <h1 class="hero-title" aria-label="Text the job. Quote sent.">
+            <span>Text the job.</span>
+            <span>Quote sent.</span>
+          </h1>
+          <!-- FIX 2: Hero body now mentions gloves-on and ATO-compliant -->
+          <p class="hero-body">Built for every tradie who'd rather be on the tools than doing admin at 9pm. Text the job
+            into WhatsApp — gloves on, voice note, whatever works — and get an ATO-compliant PDF in the customer's inbox
+            before you leave site.</p>
+          <div class="hero-actions">
+            <a class="pill" href="#pricing">Get started</a>
+            <a class="pill ghost" href="#how">How it works</a>
+          </div>
+          <div class="stats" aria-label="QuoteKit product stats">
+            <div class="stat"><strong>2</strong><span>Free PDFs</span></div>
+            <div class="stat"><strong>$29</strong><span>AUD / month</span></div>
+            <div class="stat"><strong>&lt;10s</strong><span>Replies</span></div>
+          </div>
+        </div>
+
+        <div class="hero-stage" aria-hidden="true">
+          <div class="stage-glow"></div>
+          <div class="product-scene">
+            <div class="scene-panel">
+              <div class="scene-pad"></div>
+              <div class="premium-orb"></div>
+
+              <div class="scene-phone">
+                <div class="scene-screen">
+                  <div class="scene-contact">WhatsApp</div>
+                  <span class="scene-bubble">Fan + 2 GPOs.<br>3hrs labour<br>$340 parts</span>
+                  <span class="scene-bubble bot">Total: $676.50 inc GST.<br>PDF generated.</span>
+                </div>
+              </div>
+
+              <div class="scene-invoice">
+                <strong>TAX INVOICE</strong>
+                <small>INV-0012</small>
+                <div class="invoice-lines">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="invoice-total">
+                  <span>Total</span>
+                  <b>$676.50</b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- FIX 3: Ticker updated — ATO compliant, Web dashboard, MYOB -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>ATO compliant / No app download / Works in WhatsApp / ABN stamped / Voice notes / Works with gloves / Web
+          dashboard / MYOB &amp; Xero coming / Cancel by text /</span>
+        <span>ATO compliant / No app download / Works in WhatsApp / ABN stamped / Voice notes / Works with gloves / Web
+          dashboard / MYOB &amp; Xero coming / Cancel by text /</span>
+        <span>ATO compliant / No app download / Works in WhatsApp / ABN stamped / Voice notes / Works with gloves / Web
+          dashboard / MYOB &amp; Xero coming / Cancel by text /</span>
+        <span>ATO compliant / No app download / Works in WhatsApp / ABN stamped / Voice notes / Works with gloves / Web
+          dashboard / MYOB &amp; Xero coming / Cancel by text /</span>
+      </div>
+    </div>
+
+    <section id="how">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-label reveal">The process</p>
+          <h2 class="section-title reveal">Three texts. <em>One clean PDF.</em></h2>
+        </div>
+        <div class="process-grid">
+          <article class="card">
+            <span class="step-num">01</span>
+            <div class="card-visual chat-visual" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <h3>Text the job</h3>
+            <p>Plain English from the driveway — gloves on, voice note, or a quick type. "Jenkins job - fan, 2 GPOs, 3
+              hours, $340 parts."</p>
+          </article>
+          <article class="card">
+            <span class="step-num">02</span>
+            <div class="card-visual calc-visual" aria-hidden="true">
+              <strong>ATO</strong>
+            </div>
+            <!-- FIX 4: Step 2 now mentions ATO-compliant language -->
+            <h3>We do the maths</h3>
+            <p>QuoteKit reads labour and materials, calculates GST, adds your ABN, and stamps ATO-compliant tax invoice
+              language</p>
+          </article>
+          <article class="card">
+            <span class="step-num">03</span>
+            <div class="card-visual send-visual" aria-hidden="true">
+              <span></span><span></span>
+            </div>
+            <h3>Customer gets it</h3>
+            <p>A polished PDF lands in their inbox while you pack the van. Follow-up reminders are handled automatically
+              too.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo" id="demo">
+      <div class="container demo-grid">
+        <div class="phone-mock">
+          <div class="phone-screen">
+            <div class="phone-top"><span class="phone-dot"></span><span>QuoteKit</span></div>
+            <div class="chat">
+              <div class="bubble user chat-item">Jenkins job: fan + 2 GPOs, $340 parts, 3hrs labour</div>
+              <div class="bubble bot chat-item">Got it. Calculating GST and building your PDF.</div>
+              <div class="bubble typing chat-item"><span></span><span></span><span></span></div>
+              <div class="bubble bot chat-item">Quote ready - $676.50 inc GST. Sent to Jenkins.</div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-copy">
+          <p class="section-label reveal">Inside WhatsApp</p>
+          <h2 class="section-title reveal">No portal. <em>No password.</em> No 9pm admin.</h2>
+          <!-- FIX 5: Demo copy now mentions gloves on -->
+          <p class="reveal">QuoteKit lives where the work already happens. Voice note from the ute with gloves still on,
+            attach a site photo, or type the rough numbers. It turns messy job context into ATO-compliant paperwork.</p>
+          <!-- FIX 6: Added Web dashboard and Gloves-on pills -->
+          <div class="pills reveal">
+            <span class="mini-pill">No app download</span>
+            <span class="mini-pill">Voice note ready</span>
+            <span class="mini-pill">Gloves-on ready</span>
+            <span class="mini-pill">Photo context</span>
+            <span class="mini-pill">Web dashboard</span>
+            <span class="mini-pill">Email delivery</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-head">
+          <p class="section-label reveal">Benefits</p>
+          <h2 class="section-title reveal">Everything a tradie needs. <em>Nothing bloated.</em></h2>
+        </div>
+        <div class="features">
+          <article class="feature-card wide">
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+              </div>
+              <!-- FIX 7: Updated to ATO-compliant language throughout -->
+              <h3>ATO-compliant PDFs</h3>
+              <p>ABN, itemised GST, quote numbers, and the tax invoice stamp — the language your accountant needs,
+                generated automatically from a WhatsApp message.</p>
+            </div>
+            <div class="feature-visual" aria-hidden="true">
+              <div class="mini-invoice">
+                <strong>TAX INVOICE</strong>
+                <div class="mini-invoice-row"><span></span><span></span></div>
+                <div class="mini-invoice-row"><span></span><span></span></div>
+                <div class="mini-invoice-row"><span></span><span></span></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="feature-card tall">
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </div>
+              <h3>Customer memory</h3>
+              <p>Names, jobs, dates and last quotes stay tidy without you building a spreadsheet at night.</p>
+            </div>
+            <div class="feature-visual" aria-hidden="true">
+              <div class="customer-list">
+                <div class="customer">
+                  <div class="avatar">J</div>
+                  <div><b>Jenkins</b><small>Completed today</small></div>
+                </div>
+                <div class="customer">
+                  <div class="avatar">R</div>
+                  <div><b>R. Singh</b><small>Awaiting response</small></div>
+                </div>
+                <div class="customer">
+                  <div class="avatar">N</div>
+                  <div><b>Northcote</b><small>Paid • Apr 30</small></div>
+                </div>
+                <div class="customer">
+                  <div class="avatar">H</div>
+                  <div><b>Hayes</b><small>Draft • Apr 27</small></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+              </div>
+              <h3>Photo tagging</h3>
+              <p>Attach job photos from WhatsApp and keep the visual proof explicitly tied to the right quote.</p>
+            </div>
+            <div class="feature-visual photo-stack" aria-hidden="true">
+              <div class="photo-stack-inner">
+                <span></span><span></span>
+              </div>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+              </div>
+              <h3>CSV exports</h3>
+              <p>Clean spreadsheet records perfectly organised when tax time rolls around.</p>
+            </div>
+            <div class="feature-visual" aria-hidden="true">
+              <div class="sheet-mini">
+                <div class="header-row" style="display:contents"><span></span><span></span><span></span><span></span>
+                </div>
+                <span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </article>
+
+          <!-- FIX 8: Replaced "Faster acceptance" with "Web dashboard" feature card -->
+          <article class="feature-card wide">
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+              </div>
+              <h3>Web dashboard</h3>
+              <p>Tweak templates, manage customer records, and export clean spreadsheets for your accountant — all from
+                a browser. No extra app, no new logins, no learning curve.</p>
+            </div>
+            <div class="feature-visual" aria-hidden="true">
+              <div class="dashboard-screen">
+                <div class="dashboard-topbar">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="dashboard-rows">
+                  <div class="dashboard-row">
+                    <div class="dr-dot"></div>
+                    <div class="dr-lines"><span></span><span></span></div>
+                    <div class="dr-badge">Sent</div>
+                  </div>
+                  <div class="dashboard-row">
+                    <div class="dr-dot"></div>
+                    <div class="dr-lines"><span></span><span></span></div>
+                    <div class="dr-badge">Pending</div>
+                  </div>
+                  <div class="dashboard-row">
+                    <div class="dr-dot"></div>
+                    <div class="dr-lines"><span></span><span></span></div>
+                    <div class="dr-badge">Export</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- FIX 9: Updated Xero → Xero & MYOB -->
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.59-9.28l5.3-5.3"></path>
+                </svg>
+              </div>
+              <h3>Xero &amp; MYOB sync</h3>
+              <p>Native integrations with Xero and MYOB coming soon — for shops already running a bigger back office.
+              </p>
+            </div>
+            <div class="feature-visual" aria-hidden="true">
+              <div class="sync-mini">
+                <div class="sync-ring">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <polyline points="23 20 23 14 17 14"></polyline>
+                    <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="pricing" id="pricing">
+      <div class="container">
+        <p class="section-label reveal">Pricing</p>
+        <h2 class="section-title reveal">Flat rate. <em>No surprises.</em></h2>
+        <article class="price-card">
+          <p class="eyebrow">First two PDFs free</p>
+          <div class="price">$29 <small>AUD / month after that. Cancel by text.</small></div>
+          <ul class="price-list">
+            <li>Unlimited quotes and invoices</li>
+            <li>WhatsApp + voice notes + photos</li>
+            <!-- FIX 10: Pricing list updated to ATO-compliant language -->
+            <li>ATO-compliant PDFs — ABN, itemised GST, tax invoice stamp</li>
+            <li>Web dashboard, customer records, CSV exports</li>
+            <li>Email delivery and follow-up trail</li>
+            <li>Optional $25 branding setup</li>
+          </ul>
+          <a class="pill" href="#top">Start with two free quotes</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="container">
+        <h2 class="section-title reveal">Your next quote could be sent before the tools are packed.</h2>
+        <p class="reveal">Save the number, text START, and try it on one real job. No card required.</p>
+        <a class="pill reveal" href="#pricing">Start free</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>QuoteKit / WhatsApp quoting for Australian tradies</span>
+      <div class="footer-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="mailto:hello@quotekit.com.au">hello@quotekit.com.au</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.defaults({ ease: "power3.out", duration: 0.85 });
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const nav = document.querySelector(".nav");
+
+      function setNav() {
+        nav.classList.toggle("is-scrolled", window.scrollY > 30);
+      }
+
+      window.addEventListener("scroll", setNav, { passive: true });
+      setNav();
+
+      if (!reduced) {
+        gsap.from(".nav-anim", { opacity: 0, y: -16, duration: 0.65, stagger: 0.08 });
+        gsap.timeline({ delay: 0.15 })
+          .from(".hero-eyebrow", { opacity: 0, y: 18, duration: 0.55 })
+          .from(".hero-title span", { opacity: 0, y: 34, stagger: 0.11, duration: 0.9, ease: "expo.out" }, "-=0.15")
+          .from(".hero-body", { opacity: 0, y: 18, duration: 0.62 }, "-=0.55")
+          .from(".hero-actions", { opacity: 0, y: 18, duration: 0.62 }, "-=0.42")
+          .from(".stats", { opacity: 0, y: 20, duration: 0.68 }, "-=0.34")
+          .from(".hero-stage", { opacity: 0, scale: 0.96, y: 22, duration: 0.92 }, "-=0.9");
+
+        gsap.utils.toArray(".reveal").forEach(function (el) {
+          gsap.from(el, {
+            scrollTrigger: { trigger: el, start: "top 84%" },
+            opacity: 0,
+            y: 34,
+            duration: 0.82
+          });
+        });
+
+        gsap.from(".card", {
+          scrollTrigger: { trigger: ".process-grid", start: "top 80%" },
+          opacity: 0,
+          y: 44,
+          stagger: 0.12,
+          duration: 0.82
+        });
+
+        gsap.from(".chat-item", {
+          scrollTrigger: { trigger: ".phone-mock", start: "top 76%", once: true },
+          opacity: 0,
+          y: 20,
+          stagger: 0.32,
+          duration: 0.5
+        });
+
+        /* FIX 11: fromTo with immediateRender:false — cards visible by default,
+           only animated once scroll trigger fires */
+        gsap.fromTo(".feature-card",
+          { opacity: 0, y: 36 },
+          {
+            opacity: 1,
+            y: 0,
+            stagger: 0.08,
+            duration: 0.72,
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: ".features",
+              start: "top 85%",
+              once: true
+            }
+          }
+        );
+
+        gsap.from(".price-card", {
+          scrollTrigger: { trigger: ".price-card", start: "top 78%" },
+          opacity: 0,
+          y: 34,
+          scale: 0.98,
+          duration: 0.86
+        });
+      }
+
+      if (!reduced) {
+        gsap.from(".scene-phone", { opacity: 0, y: 40, x: -20, rotation: -12, duration: 1.2, ease: "back.out(1.2)", delay: 0.8 });
+        gsap.from(".scene-invoice", { opacity: 0, y: 40, x: 20, rotation: 12, duration: 1.2, ease: "back.out(1.2)", delay: 1 });
+      }
+    });
+  </script>
+</body>
+
+</html>
